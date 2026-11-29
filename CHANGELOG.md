@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.14.2](https://github.com/codize-dev/sandbox/compare/v0.14.1...v0.14.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency ruby to v3.4.13 ([#87](https://github.com/codize-dev/sandbox/issues/87)) ([4db3516](https://github.com/codize-dev/sandbox/commit/4db3516ae28e82427baa35e680ce48cb2a21a8b8))
+* **deps:** update ghcr.io/codize-dev/nsjail:latest docker digest to 8f6ea51 ([#85](https://github.com/codize-dev/sandbox/issues/85)) ([ab0e8cc](https://github.com/codize-dev/sandbox/commit/ab0e8cc986cc1c20ecc413526edf2f3a852ae907))
+* **deps:** update node.js to v24.22.3 ([#91](https://github.com/codize-dev/sandbox/issues/91)) ([799f8df](https://github.com/codize-dev/sandbox/commit/799f8df1eb7e6af85debac519b3697bf51b3eac6))
+
 ## [0.14.1](https://github.com/codize-dev/sandbox/compare/v0.14.0...v0.14.1) (2026-07-04)
 
 
