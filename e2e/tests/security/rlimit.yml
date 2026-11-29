@@ -182,17 +182,21 @@ tests:
             - name: main.sh
               type: plain
               content: |
+                # The children must outlive bash's fork retries (1+2+4+8
+                # seconds). A child that exits mid-retry interrupts the
+                # retry's sleep, and bash then aborts with "Interrupted
+                # system call" or not depending on timing.
                 for i in {1..100}; do
-                  sleep 1 &
+                  sleep 60 &
                 done
         output:
           status: 200
           body:
             run:
               stdout: ""
-              stderr: "/^(/sandbox/main\\.sh: fork: retry: Resource temporarily unavailable\n)+$/"
-              output: "/^(/sandbox/main\\.sh: fork: retry: Resource temporarily unavailable\n)+$/"
-              exit_code: 0
+              stderr: "/sandbox/main.sh: fork: retry: Resource temporarily unavailable\n/sandbox/main.sh: fork: retry: Resource temporarily unavailable\n/sandbox/main.sh: fork: retry: Resource temporarily unavailable\n/sandbox/main.sh: fork: retry: Resource temporarily unavailable\n/sandbox/main.sh: fork: Resource temporarily unavailable\n"
+              output: "/sandbox/main.sh: fork: retry: Resource temporarily unavailable\n/sandbox/main.sh: fork: retry: Resource temporarily unavailable\n/sandbox/main.sh: fork: retry: Resource temporarily unavailable\n/sandbox/main.sh: fork: retry: Resource temporarily unavailable\n/sandbox/main.sh: fork: Resource temporarily unavailable\n"
+              exit_code: 254
               status: "OK"
               signal: null
               duration_ms: "/^[0-9]+$/"
