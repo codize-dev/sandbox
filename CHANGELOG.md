@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/codize-dev/sandbox/compare/v0.14.2...v0.15.0) (2026-12-01)
+
+
+### Features
+
+* report nsjail failures as errors and self-check nsjail at startup ([#95](https://github.com/codize-dev/sandbox/issues/95)) ([253cd65](https://github.com/codize-dev/sandbox/commit/253cd65efc3df721c7f60592997f0ff714377228))
+
+
+### Bug Fixes
+
+* **deps:** update ghcr.io/codize-dev/nsjail:latest docker digest to bb8dd50 ([#93](https://github.com/codize-dev/sandbox/issues/93)) ([1023190](https://github.com/codize-dev/sandbox/commit/1023190a4030c6e0272812acc21e2c76f8737a78))
+
 ## [0.14.2](https://github.com/codize-dev/sandbox/compare/v0.14.1...v0.14.2) (2026-11-29)
 
 
