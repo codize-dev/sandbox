@@ -125,6 +125,7 @@ func (e *execution) openPipes() (retErr error) {
 	//    child is killed by a signal (WIFSIGNALED), letting us report the
 	//    signal name and distinguish genuine kills from user code that
 	//    voluntarily exits with a signal-like exit code.
+	// 3. nsjail's own failure: see nsjailFailed.
 	e.logR, e.logW, err = os.Pipe()
 	if err != nil {
 		return fmt.Errorf("failed to create log pipe: %w", err)
@@ -210,6 +211,11 @@ func (e *execution) collectResult(waitErr error, logStr string, durationMs int64
 		if !errors.As(waitErr, &exitErr) {
 			return Result{}, fmt.Errorf("sandbox execution failed: %w", waitErr)
 		}
+		if nsjailFailed(logStr) {
+			// Until nsjail has read the config that sets log_fd, it logs to
+			// stderr; the program never ran, so stderr holds only nsjail's lines.
+			return Result{}, fmt.Errorf("nsjail failed (%w): %s", waitErr, nsjailErrorLines(e.stderrBuf.String()+logStr))
+		}
 		result.ExitCode = exitErr.ExitCode()
 		result.Signal = resolveSignal(result.ExitCode, logStr)
 		if timedOut {
@@ -220,6 +226,41 @@ func (e *execution) collectResult(waitErr error, logStr string, durationMs int64
 	}
 
 	return result, nil
+}
+
+// nsjailFailed reports whether nsjail failed on its own rather than running
+// the program to an end, judged from its log (see nsjail/nsjail.cc and
+// nsjail/subproc.cc). Either way nsjail exits non-zero, typically 255, which
+// a program can also exit with, so the exit status alone cannot tell them
+// apart.
+//
+//   - Launching the program failed (a mount, a limit, execve, a namespace):
+//     nsjail logs "Couldn't launch the child process". It then still logs
+//     the child as "exited with status: 255" or "terminated with signal:
+//     SIGKILL", so those lines are not proof the program ran.
+//   - nsjail failed before launching it (an invalid argument or config, the
+//     cgroup) or was killed from outside: it logs neither "exited with
+//     status" nor "terminated with signal".
+func nsjailFailed(logStr string) bool {
+	if strings.Contains(logStr, "Couldn't launch the child process") {
+		return true
+	}
+	return !strings.Contains(logStr, "exited with status: ") && !strings.Contains(logStr, "terminated with signal: ")
+}
+
+// nsjailErrorLines returns the error and fatal lines ("[E]" / "[F]") of
+// nsjail's output, joined into one line, as the reason nsjail failed.
+func nsjailErrorLines(logStr string) string {
+	var lines []string
+	for line := range strings.Lines(logStr) {
+		if strings.HasPrefix(line, "[E]") || strings.HasPrefix(line, "[F]") {
+			lines = append(lines, strings.TrimRight(line, "\n"))
+		}
+	}
+	if len(lines) == 0 {
+		return "no error lines in the nsjail log"
+	}
+	return strings.Join(lines, " | ")
 }
 
 type pipe struct {

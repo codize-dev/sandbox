@@ -98,8 +98,16 @@ func runServe(_ *cobra.Command, _ []string) error {
 		OutputLimit:    flagOutputLimit,
 	}
 
+	runner := sandbox.NewRunner(cfg)
+	// Refuse to serve when nsjail cannot run a program on this host:
+	// every request would fail, and the failure is only visible here.
+	if err := runner.SelfCheck(context.Background()); err != nil {
+		slog.Error("sandbox self-check failed", "error", err)
+		return err
+	}
+
 	h := &handler.Handler{
-		Runner:       sandbox.NewRunner(cfg),
+		Runner:       runner,
 		MaxFiles:     flagMaxFiles,
 		MaxFileSize:  flagMaxFileSize,
 		MaxStdinSize: flagMaxStdinSize,
