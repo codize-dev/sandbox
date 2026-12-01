@@ -12,7 +12,7 @@ RUN ARCH=$([ "$TARGETARCH" = "arm64" ] && echo "arm64" || echo "x64") && \
 # ---
 
 # ghcr.io/codize-dev/nsjail is based on debian:bookworm-slim
-FROM ghcr.io/codize-dev/nsjail:latest@sha256:8f6ea5146f49825c3da34b560731d08c524de2dd8b1b6c98555348817355c77e AS base
+FROM ghcr.io/codize-dev/nsjail:latest@sha256:bb8dd50ce517ef6a0a41478cf86a60e67d83eff547555272c2c5b6771eef0374 AS base
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
