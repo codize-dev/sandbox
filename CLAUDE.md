@@ -58,9 +58,11 @@ The container must run in **privileged mode** (required for nsjail to create Lin
 ### Request Flow
 
 ```
+startup     → cmd/serve.go runs the sandbox self-check (a bash script through nsjail) and exits if it fails
+
 POST /v1/run → main.go → cmd/serve.go (Cobra CLI, Echo v5 router)
              → internal/handler/handler.go (validate runtime, reject restricted files, optional base64 decode of files/stdin, validate filenames, write to tmpdir)
-             → internal/sandbox/sandbox.go (invoke nsjail with the selected runtime; stdin piped to the run step only)
+             → internal/sandbox/sandbox.go (invoke nsjail with the selected runtime; stdin piped to the run step only; nsjail's own failure → HTTP 500)
              → Response: {compile, run} where each contains {stdout, stderr, output, exit_code, status, signal, duration_ms} (stdout/stderr/output are base64-encoded)
 ```
 

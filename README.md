@@ -196,6 +196,8 @@ POST /v1/run
       → Return response
 ```
 
+On startup the server runs a one-line script through nsjail and exits if it fails, so a host where nsjail cannot run programs never starts serving. If nsjail fails on a request (for example, it cannot set up the jail), the API returns `500` instead of reporting nsjail's exit status as the program's.
+
 ### Sandbox Isolation
 
 Code is isolated by [google/nsjail](https://github.com/google/nsjail) with multiple layers of defense:
